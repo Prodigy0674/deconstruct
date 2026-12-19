@@ -6,6 +6,7 @@ import subprocess
 import sys
 import threading
 import uuid
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List
@@ -87,7 +88,7 @@ def load_saved_jobs() -> List[dict]:
     return items
 
 
-def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int) -> None:
+def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int, fast: bool = False) -> None:
     job_dir = JOBS_DIR / job_id
     model = "htdemucs_6s" if stem_count == 6 else "htdemucs"
 
@@ -119,9 +120,10 @@ def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int
         if conv.returncode != 0 or not wav_input.exists():
             raise RuntimeError(f"FFmpeg conversion failed: {conv.stderr[-400:]}")
 
+        mode_label = "Fast Mode" if fast else "High Quality"
         update(
             "separating",
-            f"Separating into {stem_count} stems with Demucs ({model})... First run downloads model weights.",
+            f"Separating into {stem_count} stems ({model} · {mode_label})... First run downloads model weights.",
         )
 
         out_root = job_dir / "separated"
@@ -129,17 +131,19 @@ def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int
 
         env = os.environ.copy()
         env["TORCHAUDIO_USE_BACKEND_DISPATCHER"] = "1"
+        demucs_cmd = [
+            sys.executable,
+            "-m",
+            "demucs",
+            "-n",
+            model,
+        ]
+        if fast:
+            demucs_cmd.extend(["--overlap", "0.08", "-j", "4"])
+        demucs_cmd.extend(["-o", str(out_root), str(wav_input)])
+
         proc = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "demucs",
-                "-n",
-                model,
-                "-o",
-                str(out_root),
-                str(wav_input),
-            ],
+            demucs_cmd,
             capture_output=True,
             text=True,
             env=env,
@@ -183,7 +187,11 @@ def index():
 
 
 @app.post("/api/separate")
-async def separate_audio(file: UploadFile = File(...), stems: int = Form(4)):
+async def separate_audio(
+    file: UploadFile = File(...),
+    stems: int = Form(4),
+    fast: bool = Form(False),
+):
     if stems not in (4, 6):
         raise HTTPException(status_code=400, detail="stems must be 4 or 6")
 
@@ -225,7 +233,7 @@ async def separate_audio(file: UploadFile = File(...), stems: int = Form(4)):
             "stems": [],
         }
 
-    SEPARATION_EXECUTOR.submit(run_separation_job, job_id, raw_input, title, stems)
+    SEPARATION_EXECUTOR.submit(run_separation_job, job_id, raw_input, title, stems, fast)
     return {"job_id": job_id}
 
 
@@ -291,6 +299,33 @@ def download_stem(job_id: str, filename: str):
     safe_title = "".join(c if c.isalnum() or c in " -_" else "_" for c in meta.get("title", "track")).strip()
     download_name = f"{safe_title} - {stem_path.stem}.wav"
     return FileResponse(stem_path, media_type="audio/wav", filename=download_name)
+
+
+@app.get("/api/download-all/{job_id}")
+def download_all_stems(job_id: str):
+    job_dir = _validate_job_id(job_id)
+    meta_file = job_dir / "metadata.json"
+    if not meta_file.exists():
+        raise HTTPException(status_code=404, detail="Track not found")
+    meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    model = meta.get("model", "htdemucs")
+    if model not in ("htdemucs", "htdemucs_6s"):
+        raise HTTPException(status_code=400, detail="Invalid model metadata")
+
+    safe_title = "".join(c if c.isalnum() or c in " -_" else "_" for c in meta.get("title", "track")).strip() or "track"
+    zip_path = (job_dir / "stems.zip").resolve()
+    if not zip_path.is_relative_to(job_dir):
+        raise HTTPException(status_code=400, detail="Invalid path")
+
+    if not zip_path.exists():
+        stem_dir = (job_dir / "separated" / model / "input").resolve()
+        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for stem_id in STEM_ORDER:
+                wav_file = stem_dir / f"{stem_id}.wav"
+                if wav_file.exists():
+                    zf.write(wav_file, f"{safe_title} - {stem_id}.wav")
+
+    return FileResponse(zip_path, media_type="application/zip", filename=f"{safe_title} - stems.zip")
 
 
 if __name__ == "__main__":

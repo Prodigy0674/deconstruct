@@ -23,6 +23,7 @@ const els = {
   libraryCount: document.getElementById("library-count"),
   libraryList: document.getElementById("library-list"),
   modePills: document.querySelectorAll(".mode-pill"),
+  fastModeToggle: document.getElementById("fast-mode-toggle"),
   dropzone: document.getElementById("dropzone"),
   fileInput: document.getElementById("file-input"),
   processingCard: document.getElementById("processing-card"),
@@ -37,6 +38,7 @@ const els = {
   btnPlayPause: document.getElementById("btn-play-pause"),
   btnRewind: document.getElementById("btn-rewind"),
   btnResetMix: document.getElementById("btn-reset-mix"),
+  btnDownloadAll: document.getElementById("btn-download-all"),
   iconPlay: document.getElementById("icon-play"),
   iconPause: document.getElementById("icon-pause"),
   seekSlider: document.getElementById("seek-slider"),
@@ -127,6 +129,7 @@ async function handleFileUpload(file) {
   const form = new FormData();
   form.append("file", file);
   form.append("stems", String(state.selectedStems));
+  form.append("fast", els.fastModeToggle?.checked ? "true" : "false");
 
   try {
     const res = await fetch("/api/separate", { method: "POST", body: form });
@@ -290,6 +293,9 @@ async function openJobInMixer(job) {
 
   els.mixerTitle.textContent = job.title || "Untitled Track";
   els.mixerModeBadge.textContent = `${job.stem_count} STEMS`;
+  if (els.btnDownloadAll) {
+    els.btnDownloadAll.href = `/api/download-all/${encodeURIComponent(job.job_id)}`;
+  }
   els.stemsContainer.innerHTML = "";
   els.mixerLoading.classList.remove("hidden");
   showView("mixer");

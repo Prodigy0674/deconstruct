@@ -50,6 +50,12 @@
             </button>
           </div>
 
+          <!-- Fast Mode Toggle -->
+          <label class="fast-toggle">
+            <input id="fast-mode-toggle" type="checkbox" />
+            <span><strong>Fast Mode</strong> — Faster on laptop CPU (reduced overlap)</span>
+          </label>
+
           <!-- Dropzone -->
           <div id="dropzone" class="dropzone" tabindex="0">
             <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden />
@@ -86,6 +92,14 @@
             <h2 id="mixer-title" class="mixer-title">Song Title</h2>
           </div>
           <div class="mixer-header-actions">
+            <a id="btn-download-all" class="btn btn-primary btn-sm" href="#" download>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download All (.zip)</span>
+            </a>
             <button id="btn-reset-mix" class="btn btn-secondary btn-sm">Reset Mix</button>
           </div>
         </div>
