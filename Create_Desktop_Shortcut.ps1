@@ -1,13 +1,14 @@
 ﻿$ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $DesktopDir = [Environment]::GetFolderPath("Desktop")
 $ShortcutPath = Join-Path $DesktopDir "Deconstruct.lnk"
-$VbsPath = Join-Path $ProjectDir "Deconstruct.vbs"
-$IconPath = Join-Path $ProjectDir "static\deconstruct.ico"
+$PythonwPath = Join-Path $ProjectDir ".venv\Scripts\pythonw.exe"
+$LaunchScript = Join-Path $ProjectDir "launch.py"
+$IconPath = Join-Path $ProjectDir "static\deconstruct_v2.ico"
 
 $WshShell = New-Object -ComObject WScript.Shell
 $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
-$Shortcut.TargetPath = "$env:SystemRoot\System32\wscript.exe"
-$Shortcut.Arguments = "//nologo `"$VbsPath`""
+$Shortcut.TargetPath = $PythonwPath
+$Shortcut.Arguments = "`"$LaunchScript`""
 $Shortcut.WorkingDirectory = $ProjectDir
 $Shortcut.IconLocation = $IconPath
 $Shortcut.Description = "Deconstruct — Local AI Stem Separator & Multitrack Mixer"

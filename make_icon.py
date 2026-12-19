@@ -2,6 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT_ICO = Path(__file__).resolve().parent / "static" / "deconstruct.ico"
+OUT_ICO_V2 = Path(__file__).resolve().parent / "static" / "deconstruct_v2.ico"
 
 # Render at 4x (1024x1024) and downsample for crisp anti-aliased edges
 SIZE = 1024
@@ -55,4 +56,5 @@ for y, color in bars:
 
 sizes = [(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)]
 img.save(OUT_ICO, format="ICO", sizes=sizes)
-print(f"Saved icon: {OUT_ICO}")
+img.save(OUT_ICO_V2, format="ICO", sizes=sizes)
+print(f"Saved icon: {OUT_ICO_V2}")

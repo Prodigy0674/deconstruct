@@ -1,2 +1,2 @@
 @echo off
-start "" wscript.exe //nologo "%~dp0Deconstruct.vbs"
+start "" "%~dp0.venv\Scripts\pythonw.exe" "%~dp0launch.py"

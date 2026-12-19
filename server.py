@@ -334,4 +334,9 @@ def download_all_stems(job_id: str):
 if __name__ == "__main__":
     import uvicorn
 
+    if sys.stdout is None:
+        sys.stdout = open(BASE_DIR / "server.log", "a", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(BASE_DIR / "server.log", "a", encoding="utf-8")
+
     uvicorn.run(app, host="127.0.0.1", port=8765)
