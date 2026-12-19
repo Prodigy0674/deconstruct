@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="disc-clip">
+      <circle cx="32" cy="32" r="28"/>
+    </clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="29.5" stroke="#1E293B" stroke-width="1.5" fill="#0D0D14"/>
+  <g clip-path="url(#disc-clip)">
+    <!-- 4 parallel split stem layers inspired by Option 1 -->
+    <rect x="2" y="8" width="60" height="9" rx="2" fill="#06B6D4"/>
+    <rect x="6" y="20" width="52" height="9" rx="2" fill="#8B5CF6"/>
+    <rect x="4" y="32" width="56" height="9" rx="2" fill="#10B981"/>
+    <rect x="10" y="44" width="44" height="9" rx="2" fill="#F8FAFC"/>
+  </g>
+  <!-- Center spindle cutout -->
+  <circle cx="32" cy="32" r="5" fill="#0A0A0F" stroke="#334155" stroke-width="1.5"/>
+</svg>

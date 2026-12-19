@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DECONSTRUCT — Multitrack Stem Mixer</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand" id="brand-home" title="Deconstruct">
+        <img src="/static/logo.svg" alt="Deconstruct Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">DECONSTRUCT</span>
+          <span class="brand-tag">LOCAL STEM SEPARATOR</span>
+        </div>
+      </div>
+
+      <nav class="topbar-actions">
+        <button id="btn-new-track" class="btn btn-ghost active">
+          <span>+ Separate Track</span>
+        </button>
+        <button id="btn-library" class="btn btn-ghost">
+          <span>Library</span>
+          <span id="library-count" class="badge">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Upload / Separate View -->
+      <section id="view-upload" class="view active">
+        <div class="upload-hero">
+          <h1>Isolate vocals &amp; instruments</h1>
+          <p class="subtitle">100% local AI separation. Zero cloud costs, unlimited tracks.</p>
+
+          <!-- Stem Mode Selector -->
+          <div class="mode-selector" role="radiogroup" aria-label="Stem count">
+            <button type="button" class="mode-pill active" data-stems="4">
+              <strong>4 Stems</strong>
+              <span>Vocals · Drums · Bass · Other</span>
+            </button>
+            <button type="button" class="mode-pill" data-stems="6">
+              <strong>6 Stems</strong>
+              <span>+ Guitar · Piano</span>
+            </button>
+          </div>
+
+          <!-- Dropzone -->
+          <div id="dropzone" class="dropzone" tabindex="0">
+            <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden />
+            <div class="dropzone-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <p class="dropzone-title">Drop your audio file here, or <span class="link-accent">browse</span></p>
+            <p class="dropzone-hint">Supports MP3, WAV, FLAC, M4A, OGG</p>
+          </div>
+
+          <!-- Processing State -->
+          <div id="processing-card" class="processing-card hidden">
+            <div class="processing-header">
+              <span id="processing-filename" class="processing-filename">track.mp3</span>
+              <span id="processing-badge" class="status-pill">Processing</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div id="progress-bar" class="progress-bar indeterminate"></div>
+            </div>
+            <p id="processing-message" class="processing-message">Preparing audio...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Multitrack Mixer View -->
+      <section id="view-mixer" class="view hidden">
+        <div class="mixer-header">
+          <div class="track-meta">
+            <span id="mixer-mode-badge" class="mode-badge">6 STEMS</span>
+            <h2 id="mixer-title" class="mixer-title">Song Title</h2>
+          </div>
+          <div class="mixer-header-actions">
+            <button id="btn-reset-mix" class="btn btn-secondary btn-sm">Reset Mix</button>
+          </div>
+        </div>
+
+        <!-- Transport & Seek Bar -->
+        <div class="transport-bar">
+          <div class="transport-controls">
+            <button id="btn-rewind" class="icon-btn" title="Back to start">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+              </svg>
+            </button>
+            <button id="btn-play-pause" class="play-btn" title="Play / Pause (Space)">
+              <svg id="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="icon-pause" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="timeline-wrap">
+            <span id="time-current" class="time-label">0:00</span>
+            <input id="seek-slider" type="range" min="0" max="100" step="0.01" value="0" class="seek-slider" />
+            <span id="time-total" class="time-label">0:00</span>
+          </div>
+
+          <div class="master-vol">
+            <span class="master-label">MASTER</span>
+            <input id="master-volume" type="range" min="0" max="1.25" step="0.01" value="1" class="mini-slider" />
+          </div>
+        </div>
+
+        <!-- Loading audio buffers overlay -->
+        <div id="mixer-loading" class="mixer-loading hidden">
+          <div class="spinner"></div>
+          <span>Loading multitrack audio into mixer...</span>
+        </div>
+
+        <!-- Stem Channels -->
+        <div id="stems-container" class="stems-grid"></div>
+      </section>
+
+      <!-- Library View -->
+      <section id="view-library" class="view hidden">
+        <div class="library-header">
+          <h2>Separated Tracks</h2>
+          <p class="subtitle">Click any track to open it instantly in the multitrack mixer.</p>
+        </div>
+        <div id="library-list" class="library-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
