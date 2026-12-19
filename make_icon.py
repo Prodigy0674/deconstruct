@@ -3,55 +3,55 @@ from PIL import Image, ImageDraw
 
 OUT_ICO = Path(__file__).resolve().parent / "static" / "deconstruct.ico"
 
-# Render at 4x (1024x1024) and downsample with LANCZOS for crisp anti-aliasing
+# Render at 4x (1024x1024) and downsample for crisp anti-aliased edges
 SIZE = 1024
 img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
 draw = ImageDraw.Draw(img)
 
-# Obsidian rounded-square app badge
-pad = 32
+# Obsidian rounded-square app badge matching Option 1 background
+pad = 24
 draw.rounded_rectangle(
     [pad, pad, SIZE - pad, SIZE - pad],
     radius=210,
     fill=(10, 10, 15, 255),
     outline=(38, 46, 68, 255),
-    width=12,
+    width=10,
 )
 
-# Circular mask for the split stem disc
-disc_mask = Image.new("L", (SIZE, SIZE), 0)
-mask_draw = ImageDraw.Draw(disc_mask)
-cx, cy = SIZE // 2, SIZE // 2
-r = 350
-mask_draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+# Left half-disc concentric white rings
+cx, cy = 500, 512
+left_img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+ldraw = ImageDraw.Draw(left_img)
 
-layers_img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-ldraw = ImageDraw.Draw(layers_img)
+radii = [340, 298, 256, 214, 172, 130, 88]
+for r in radii:
+    ldraw.ellipse(
+        [cx - r, cy - r, cx + r, cy + r],
+        outline=(255, 255, 255, 255),
+        width=18,
+    )
 
-# 4 parallel horizontal stem layers (Cyan, Violet, Emerald, Crisp White)
-stems = [
-    (160, 128, (6, 182, 212, 255)),     # Cyan (Vocals)
-    (342, 128, (139, 92, 246, 255)),    # Violet (Drums)
-    (524, 128, (16, 185, 129, 255)),    # Emerald (Bass)
-    (706, 128, (248, 250, 252, 255)),   # White (Other)
-]
+# Clip strictly to left half (x <= cx)
+clip_mask = Image.new("L", (SIZE, SIZE), 0)
+ImageDraw.Draw(clip_mask).rectangle([0, 0, cx, SIZE], fill=255)
+left_clipped = Image.composite(left_img, Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0)), clip_mask)
+img = Image.alpha_composite(img, left_clipped)
 
-for y, h, color in stems:
-    ldraw.rounded_rectangle([120, y, SIZE - 120, y + h], radius=28, fill=color)
-
-# Composite disc layers onto badge
-disc_masked = Image.composite(layers_img, Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0)), disc_mask)
-img = Image.alpha_composite(img, disc_masked)
-
-# Center spindle cutout
 draw = ImageDraw.Draw(img)
-sr = 68
-draw.ellipse(
-    [cx - sr, cy - sr, cx + sr, cy + sr],
-    fill=(10, 10, 15, 255),
-    outline=(51, 65, 85, 255),
-    width=14,
-)
+# Center vertical spine
+draw.line([(cx, cy - 340), (cx, cy + 340)], fill=(255, 255, 255, 255), width=20)
+
+# Right-side 4 horizontal stem bars (Cyan, Violet, Emerald Green, White)
+bars = [
+    (cy - 252, (6, 240, 255, 255)),     # Cyan
+    (cy - 108, (139, 61, 255, 255)),    # Violet
+    (cy + 36, (0, 230, 100, 255)),      # Emerald Green
+    (cy + 180, (255, 255, 255, 255)),   # White
+]
+bar_h = 74
+bar_w = 340
+for y, color in bars:
+    draw.rounded_rectangle([cx, y, cx + bar_w, y + bar_h], radius=22, fill=color)
 
 sizes = [(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)]
 img.save(OUT_ICO, format="ICO", sizes=sizes)
