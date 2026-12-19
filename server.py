@@ -100,6 +100,7 @@ def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int
         update("converting", "Converting audio to 44.1kHz WAV...")
         wav_input = job_dir / "input.wav"
         ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        no_window = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         conv = subprocess.run(
             [
                 ffmpeg_exe,
@@ -116,6 +117,7 @@ def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int
             ],
             capture_output=True,
             text=True,
+            creationflags=no_window,
         )
         if conv.returncode != 0 or not wav_input.exists():
             raise RuntimeError(f"FFmpeg conversion failed: {conv.stderr[-400:]}")
@@ -147,6 +149,7 @@ def run_separation_job(job_id: str, raw_input: Path, title: str, stem_count: int
             capture_output=True,
             text=True,
             env=env,
+            creationflags=no_window,
         )
         if proc.returncode != 0:
             err_tail = (proc.stderr or proc.stdout or "Demucs failed")[-500:]
